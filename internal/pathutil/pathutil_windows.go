@@ -31,7 +31,11 @@ func ExpandHome(path string) string {
 	if path == "" || home == "" {
 		return path
 	}
-	if strings.HasPrefix(path, `%USERPROFILE%`) {
+	// Only `%USERPROFILE%` on its own or followed by a separator refers to the
+	// current user's home directory. `%USERPROFILE_ALT%` is a different
+	// variable than `%USERPROFILE%`.
+	if strings.HasPrefix(path, `%USERPROFILE%`) &&
+		(len(path) == len(`%USERPROFILE%`) || path[len(`%USERPROFILE%`)] == '\\' || path[len(`%USERPROFILE%`)] == '/') {
 		return filepath.Join(home, path[13:])
 	}
 
