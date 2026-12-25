@@ -40,6 +40,10 @@ func TestExpandHome(t *testing.T) {
 	// Only `%USERPROFILE%` itself is substituted. A longer name that starts
 	// with it is a different variable.
 	require.Equal(t, `%USERPROFILE_ALT%\app`, pathutil.ExpandHome(`%USERPROFILE_ALT%\app`))
+
+	// The same holds when what follows the complete prefix is not a separator:
+	// `%USERPROFILE%extra` is not the home directory either.
+	require.Equal(t, `%USERPROFILE%extra\app`, pathutil.ExpandHome(`%USERPROFILE%extra\app`))
 }
 
 func TestUnique(t *testing.T) {
@@ -76,4 +80,8 @@ func TestFirst(t *testing.T) {
 	require.Equal(t, `C:\Users\foo`, pathutil.First([]string{`C:\Users\foo`, `C:\Users\bar`}))
 	require.Equal(t, filepath.Join(home, "foo"), pathutil.First([]string{`%USERPROFILE%/foo`, `%USERPROFILE%/bar`}))
 	require.Equal(t, filepath.Join(home, "foo"), pathutil.First([]string{`%USERPROFILE%/foo`, `%USERPROFILE%/bar`}))
+
+	// A path that only looks like the prefix is left as it is, so the next
+	// candidate is the one that names the home directory.
+	require.Equal(t, filepath.Join(home, "app"), pathutil.First([]string{`%USERPROFILE%extra\app`, `%USERPROFILE%\app`}))
 }
