@@ -29,10 +29,15 @@ func ExpandHome(path string) string {
 	if path == "" || home == "" {
 		return path
 	}
-	if path[0] == '~' {
+	// Only `~` on its own or followed by a separator refers to the current
+	// user's home directory. `~user` refers to another user's home directory,
+	// which is not substituted here, and `$homebrew` is a different variable
+	// than `$home`.
+	if path[0] == '~' && (len(path) == 1 || path[1] == '/') {
 		return filepath.Join(home, path[1:])
 	}
-	if strings.HasPrefix(path, "$home") {
+	if strings.HasPrefix(path, "$home") &&
+		(len(path) == len("$home") || path[len("$home")] == '/') {
 		return filepath.Join(home, path[5:])
 	}
 

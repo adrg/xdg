@@ -31,6 +31,11 @@ func TestExpandHome(t *testing.T) {
 	require.Equal(t, home, pathutil.ExpandHome("$home"))
 	require.Equal(t, filepath.Join(home, "appname"), pathutil.ExpandHome("~/appname"))
 	require.Equal(t, filepath.Join(home, "appname"), pathutil.ExpandHome("$home/appname"))
+
+	// Only `~` and `$home` themselves are substituted. A longer name that
+	// starts with either one is a different path or a different variable.
+	require.Equal(t, "~alice/docs", pathutil.ExpandHome("~alice/docs"))
+	require.Equal(t, "$homebrew/x", pathutil.ExpandHome("$homebrew/x"))
 }
 
 func TestUnique(t *testing.T) {
