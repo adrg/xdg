@@ -180,3 +180,44 @@ func TestCreateWithSymlinkDirectory(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "config", string(contents))
 }
+
+func TestCreateSkipsEmptyBasePaths(t *testing.T) {
+	cwd := t.TempDir()
+	t.Chdir(cwd)
+
+	fallback := t.TempDir()
+	rel := filepath.Join("appname", "config.dat")
+
+	p, err := pathutil.Create(rel, []string{"", fallback})
+	require.NoError(t, err)
+	require.Equal(t, filepath.Join(fallback, rel), p)
+	require.False(t, pathutil.Exists(filepath.Join(cwd, "appname")))
+
+	p, err = pathutil.Create(rel, []string{""})
+	require.Error(t, err)
+	require.Empty(t, p)
+	require.False(t, pathutil.Exists(filepath.Join(cwd, "appname")))
+}
+
+func TestSearchSkipsEmptyBasePaths(t *testing.T) {
+	cwd := t.TempDir()
+	t.Chdir(cwd)
+
+	rel := filepath.Join("appname", "config.dat")
+	cwdFile := filepath.Join(cwd, rel)
+	require.NoError(t, os.MkdirAll(filepath.Dir(cwdFile), 0o700))
+	require.NoError(t, os.WriteFile(cwdFile, []byte("from-cwd"), 0o600))
+
+	fallback := t.TempDir()
+	fallbackFile := filepath.Join(fallback, rel)
+	require.NoError(t, os.MkdirAll(filepath.Dir(fallbackFile), 0o700))
+	require.NoError(t, os.WriteFile(fallbackFile, []byte("from-fallback"), 0o600))
+
+	p, err := pathutil.Search(rel, []string{"", fallback})
+	require.NoError(t, err)
+	require.Equal(t, fallbackFile, p)
+
+	p, err = pathutil.Search(rel, []string{""})
+	require.Error(t, err)
+	require.Empty(t, p)
+}
