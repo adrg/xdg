@@ -52,6 +52,10 @@ func First(paths []string) string {
 func Create(name string, paths []string) (string, error) {
 	searchedPaths := make([]string, 0, len(paths))
 	for _, p := range paths {
+		if p == "" {
+			continue
+		}
+
 		p = filepath.Join(p, name)
 
 		dir := filepath.Dir(p)
@@ -72,6 +76,10 @@ func Create(name string, paths []string) (string, error) {
 func Search(name string, paths []string) (string, error) {
 	searchedPaths := make([]string, 0, len(paths))
 	for _, p := range paths {
+		if p == "" {
+			continue
+		}
+
 		p = filepath.Join(p, name)
 		if Exists(p) {
 			return p, nil
