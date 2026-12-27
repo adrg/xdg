@@ -180,3 +180,31 @@ func TestCreateWithSymlinkDirectory(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "config", string(contents))
 }
+
+func TestSearchSkipsDirectories(t *testing.T) {
+	first := t.TempDir()
+	second := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(first, "config.dat"), 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(second, "config.dat"), []byte("config"), 0o600))
+
+	p, err := pathutil.Search("config.dat", []string{first, second})
+	require.NoError(t, err)
+	require.Equal(t, filepath.Join(second, "config.dat"), p)
+
+	_, err = pathutil.Search("config.dat", []string{first})
+	require.Error(t, err)
+}
+
+func TestCreateSkipsExistingDirectories(t *testing.T) {
+	first := t.TempDir()
+	second := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(first, "config.dat"), 0o700))
+
+	p, err := pathutil.Create("config.dat", []string{first, second})
+	require.NoError(t, err)
+	require.Equal(t, filepath.Join(second, "config.dat"), p)
+	require.NoError(t, os.WriteFile(p, []byte("config"), 0o600))
+
+	_, err = pathutil.Create("config.dat", []string{first})
+	require.Error(t, err)
+}
