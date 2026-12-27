@@ -55,7 +55,7 @@ func Create(name string, paths []string) (string, error) {
 		p = filepath.Join(p, name)
 
 		dir := filepath.Dir(p)
-		if err := os.MkdirAll(dir, os.ModeDir|0o700); err == nil {
+		if err := os.MkdirAll(dir, os.ModeDir|0o700); err == nil && !isDir(p) {
 			return p, nil
 		}
 
@@ -73,7 +73,7 @@ func Search(name string, paths []string) (string, error) {
 	searchedPaths := make([]string, 0, len(paths))
 	for _, p := range paths {
 		p = filepath.Join(p, name)
-		if Exists(p) {
+		if Exists(p) && !isDir(p) {
 			return p, nil
 		}
 
@@ -82,6 +82,13 @@ func Search(name string, paths []string) (string, error) {
 
 	return "", fmt.Errorf("could not locate `%s` in any of the following paths: %v",
 		filepath.Base(name), searchedPaths)
+}
+
+// isDir returns true if the specified path exists and is a directory.
+// Symbolic links are followed, so a link to a directory counts as one.
+func isDir(path string) bool {
+	fi, err := os.Stat(path)
+	return err == nil && fi.IsDir()
 }
 
 // EnvPath returns the value of the environment variable with the specified
